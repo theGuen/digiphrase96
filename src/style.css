@@ -1,0 +1,183 @@
+/* Windows 95 look, after Digitrack 96: teal desktop, one silver window, navy title bar, 2px bevels. */
+:root {
+  --face: #c0c0c0; --hi: #ffffff; --lo: #808080; --dk: #000000;
+  --title: #000080; --title2: #1084d0; --desk: #008080;
+  --lcd: #0a1a0a; --lcd-on: #33ff33; --lcd-off: #0f2a0f;
+  --wave: #00e000; --red: #ff2a2a; --blue: #4aa8ff; --accent: #000080;
+  --font: Tahoma, 'MS Sans Serif', Verdana, Arial, sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html { background: var(--desk); }
+body { margin: 0; background: var(--desk); color: var(--dk); font: 11px/1.25 var(--font); min-height: 100vh; padding: 10px; }
+
+/* bevels */
+.raised, button, .pad, .tab {
+  background: var(--face);
+  box-shadow: inset -1px -1px var(--dk), inset 1px 1px var(--hi), inset -2px -2px var(--lo), inset 2px 2px var(--face);
+}
+.sunken, select, input[type=text], input[type=number], input:not([type]), .meter, .membar, .events, canvas {
+  box-shadow: inset 1px 1px var(--lo), inset -1px -1px var(--hi), inset 2px 2px var(--dk), inset -2px -2px var(--face);
+}
+
+button { font: inherit; color: var(--dk); border: 0; padding: 4px 10px; min-height: 23px; cursor: default; user-select: none; }
+button:active:not(:disabled), button.on, .pad.down, .pad.sel, .mx.sel {
+  box-shadow: inset 1px 1px var(--dk), inset -1px -1px var(--hi), inset 2px 2px var(--lo), inset -2px -2px var(--face);
+}
+button:active:not(:disabled), button.on { padding: 5px 9px 3px 11px; }
+button:disabled { color: var(--lo); text-shadow: 1px 1px var(--hi); }
+button:focus-visible { outline: 1px dotted var(--dk); outline-offset: -5px; }
+button.danger { color: #a00000; font-weight: 700; }
+button.rec { color: #a00000; font-weight: 700; }
+select, input[type=text], input[type=number], input:not([type]) { font: inherit; color: var(--dk); border: 0; background: #fff; padding: 2px 4px; height: 21px; }
+select { padding: 1px 2px; }
+input[type=number] { width: 96px; }
+input[type=range] { accent-color: var(--title); }
+label { display: inline-flex; gap: 6px; align-items: center; }
+input[type=checkbox] { margin: 0 2px; }
+
+/* window */
+.win { max-width: 1020px; margin: 0 auto; padding: 3px; background: var(--face);
+  box-shadow: inset -1px -1px var(--dk), inset 1px 1px var(--face), inset -2px -2px var(--lo), inset 2px 2px var(--hi); }
+.titlebar { display: flex; align-items: center; gap: 6px; height: 20px; padding: 2px 3px; color: #fff; font: 700 12px var(--font);
+  background: linear-gradient(90deg, var(--title), var(--title2)); }
+.titlebar .sp, .tools .sp { flex: 1; }
+.tb { width: 16px; height: 14px; min-height: 0; padding: 0; display: grid; place-items: center; font: 700 10px/1 var(--font); }
+.tb:active:not(:disabled) { padding: 1px 0 0 1px; }
+
+.tools { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; padding: 6px 3px 6px; }
+.vol input { width: 110px; }
+
+/* tabs */
+.tabs { display: flex; padding-left: 4px; margin-top: 2px; position: relative; z-index: 1; }
+.tabs button { padding: 4px 12px 4px; margin-right: -1px; min-height: 0; position: relative; top: 2px;
+  box-shadow: inset 1px 1px var(--hi), inset -1px 0 var(--dk), inset -2px 0 var(--lo); }
+.tabs button.on { top: 0; font-weight: 700; padding: 5px 12px 6px; margin-top: -2px; z-index: 2;
+  box-shadow: inset 1px 1px var(--hi), inset -1px 0 var(--dk), inset -2px 0 var(--lo); }
+.tabs button:active:not(:disabled) { padding: 4px 12px; }
+.tabs button.on:active { padding: 5px 12px 6px; }
+
+.panel { display: grid; gap: 8px; padding: 8px; box-shadow: inset -1px -1px var(--dk), inset 1px 1px var(--hi), inset -2px -2px var(--lo), inset 2px 2px var(--face); }
+/* Like a Win95 property sheet: every page shares one cell, so the sheet is as big as the biggest page and never resizes on tab switch */
+.side { display: grid; }
+.side > .panel { grid-area: 1 / 1; align-content: start; }
+.panel[hidden] { display: grid; visibility: hidden; }
+
+.info { color: #404040; }
+#bankname { width: 190px; }
+
+.wavewrap canvas { width: 100%; height: 170px; display: block; background: #000; touch-action: none; }
+.wavetools { display: flex; gap: 6px; align-items: center; margin-top: 6px; flex-wrap: wrap; }
+.wavetools input[type=range] { flex: 1; min-width: 120px; }
+
+/* display + matrix */
+.mid { display: grid; grid-template-columns: 300px 1fr; gap: 8px; }
+.display { padding: 8px; display: grid; gap: 6px; align-content: start; }
+.lcd { background: var(--lcd); padding: 8px 10px 6px; box-shadow: inset 1px 1px var(--lo), inset -1px -1px var(--hi), inset 2px 2px var(--dk), inset -2px -2px var(--face); }
+.lcd .lbl { display: flex; justify-content: space-between; color: var(--lcd-on); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; min-height: 13px; }
+.lcd .lbl em { font-style: normal; color: #1f9a1f; }
+.l-val { height: 58px; margin-top: 6px; }
+.lcd svg { display: block; width: 100%; height: 58px; }
+.lcdtext { height: 58px; overflow: hidden; display: grid; place-items: center; color: var(--lcd-on); font: 700 19px 'Courier New', monospace; text-align: center; line-height: 1.1; }
+.lcd .sub { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-top: 4px; color: #1f9a1f; font: 11px/14px 'Courier New', monospace; height: 28px; overflow: hidden; } /* fixed two lines, so long notes never resize the display */
+.lcd .sub .l-note { flex: 1; text-align: right; min-width: 0; }
+.lcd .sub .l-hex { white-space: nowrap; }
+.dials { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+.dials > button { min-height: 26px; font-size: 13px; padding: 0; }
+.dials > button:active:not(:disabled) { padding: 1px 0 0 1px; }
+.steps { grid-column: 1 / -1; display: flex; gap: 3px; min-height: 20px; } /* keeps the display the same size for choice parameters */
+.steps button { flex: 1; padding: 0; min-height: 20px; }
+.steps button:active:not(:disabled), .steps button.on { padding: 1px 0 0 1px; }
+
+.matrix { padding: 6px; display: grid; gap: 6px; align-content: start; }
+.mxgrp { display: grid; grid-template-columns: 76px repeat(4, 1fr); gap: 4px; align-items: center; }
+.mxgrp h5 { margin: 0; font: 700 10px var(--font); text-transform: uppercase; letter-spacing: .05em; }
+.mx { min-height: 32px; padding: 2px; display: grid; place-items: center; text-align: center; line-height: 1.1; }
+.mx:active:not(:disabled), .mx.sel { padding: 3px 1px 1px 3px; }
+.mx small { display: block; font-size: 9px; color: #404040; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.mx .led { width: 6px; height: 6px; background: #6a6a6a; display: block; margin: 0 auto 2px; }
+.mx.sel .led { background: var(--red); box-shadow: 0 0 3px var(--red); }
+.mx.sel small { color: var(--dk); }
+.mx > span { min-width: 0; max-width: 100%; }
+
+.actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+
+/* record / seq / midi */
+.recrow { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.meter { width: 220px; height: 14px; background: #fff; padding: 2px; }
+.meter i { display: block; height: 100%; width: 0; background: var(--title); }
+.clip { color: #808080; font-weight: 700; } .clip.on { color: var(--red); }
+.time { margin-left: auto; font-variant-numeric: tabular-nums; }
+#rec-wave, #seq-canvas { width: 100%; background: #000; display: block; }
+#rec-wave { height: 150px; } #seq-canvas { height: 130px; }
+.hint { color: #404040; margin: 0; }
+.tracks { display: grid; gap: 4px; }
+.track { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; padding: 4px 8px; box-shadow: inset -1px -1px var(--hi), inset 1px 1px var(--lo); }
+.track.sel { background: #d0d0e8; }
+.track .tn { font-weight: 700; min-width: 56px; }
+.track .info { min-width: 120px; }
+.track select { width: 64px; }
+#seq-rec.on { background: var(--red); color: #fff; }
+.events { height: 190px; overflow-y: auto; margin: 0; padding: 6px 8px; background: #000; font: 12px/1.5 'Courier New', monospace; color: var(--lcd-on); white-space: pre; }
+
+/* modifiers and pads */
+.mods { display: flex; gap: 6px; flex-wrap: wrap; padding: 8px 3px 4px; }
+.mods button { min-width: 90px; min-height: 28px; }
+.mods #allstop { margin-left: auto; }
+.pads { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; padding: 4px 3px 6px; }
+.pad { position: relative; height: 78px; touch-action: none; user-select: none; overflow: hidden; }
+.pad.sel { background: #d4d4ee; }
+.pad.sel .n { text-decoration: underline; }
+.pad.playing { background: #ffffc0; }
+.pad.drop { outline: 2px dashed var(--title); outline-offset: -4px; }
+.pad .n { position: absolute; left: 7px; top: 5px; font: 700 14px var(--font); }
+.pad .k { position: absolute; right: 7px; top: 6px; font-size: 10px; color: #404040; text-transform: uppercase; }
+.pad .nm { position: absolute; left: 7px; right: 6px; bottom: 6px; font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pad .led { position: absolute; left: 7px; bottom: 22px; width: 7px; height: 7px; background: #6a6a6a; box-shadow: inset 1px 1px var(--dk); }
+.pad.has .led { background: var(--lcd-on); box-shadow: inset 1px 1px #0a6a0a; }
+.pad.playing .led { background: #ff0; box-shadow: 0 0 4px #ee0; }
+.pad .tag { position: absolute; right: 7px; bottom: 22px; font-size: 10px; color: var(--title); font-weight: 700; }
+
+/* status bar */
+.statusbar { display: flex; gap: 3px; margin-top: 2px; }
+.statusbar .cell { padding: 3px 8px; box-shadow: inset 1px 1px var(--lo), inset -1px -1px var(--hi); white-space: nowrap; min-height: 21px; display: flex; gap: 6px; align-items: center; }
+.statusbar .grow { flex: 1; white-space: normal; }
+.statusbar .grow.warn { color: #a00000; font-weight: 700; }
+.mem { gap: 8px; }
+.membar { width: 120px; height: 12px; background: var(--face); padding: 2px; }
+.membar i { display: block; height: 100%; width: 0; background: var(--title); }
+.membar i.hot { background: #c08000; } .membar i.full { background: var(--red); }
+#memtext { font-variant-numeric: tabular-nums; }
+
+dialog { background: var(--face); color: var(--dk); border: 0; max-width: 640px; padding: 14px 18px; font: 11px/1.4 var(--font);
+  box-shadow: inset -1px -1px var(--dk), inset 1px 1px var(--hi), inset -2px -2px var(--lo), inset 2px 2px var(--face), 4px 4px 0 #0006; }
+dialog::backdrop { background: #0006; }
+dialog h3 { margin-top: 0; font-size: 13px; } dialog h4 { margin: 12px 0 4px; color: var(--title); }
+dialog kbd { background: #fff; padding: 0 5px; box-shadow: inset 1px 1px var(--lo), inset -1px -1px var(--hi); }
+dialog p, dialog li { color: #202020; }
+
+@media (max-width: 860px) {
+  .mid { grid-template-columns: 1fr; }
+  .pads { grid-template-columns: repeat(4, 1fr); }
+  .mxgrp { grid-template-columns: 70px repeat(4, 1fr); }
+}
+
+/* FX tab */
+.fxknobs { display: grid; gap: 6px; max-width: 560px; }
+.fxknob { display: grid; grid-template-columns: 90px 1fr 80px; gap: 8px; align-items: center; }
+.fxknob output { font: 11px 'Courier New', monospace; }
+.recrow .sp { flex: 1; }
+
+/* Win95 message box */
+dialog.msgbox { padding: 3px; min-width: 300px; max-width: 420px; }
+dialog.msgbox .titlebar { margin: 0; }
+.msgbody { display: flex; gap: 16px; align-items: center; padding: 18px 16px 14px; }
+.msgbody p { margin: 0; color: var(--dk); font-size: 12px; }
+.msgicon { width: 32px; height: 32px; flex: none; }
+.msgbtns { display: flex; gap: 8px; justify-content: center; padding: 4px 0 10px; }
+.msgbtns button { min-width: 76px; }
+.msgbtns button:focus-visible { outline: 1px dotted var(--dk); outline-offset: -5px; }
+.fxcurve { display: block; width: 100%; max-width: 560px; height: 170px; margin: 0 0 8px; box-shadow: inset 1px 1px 0 #404040, inset -1px -1px 0 #fff; touch-action: none; }
+.fxcurve[hidden] { display: block; visibility: hidden; } /* keep the space so the tab never resizes */
+.fxknobs.two { grid-template-columns: 1fr 1fr; column-gap: 20px; max-width: 800px; }
+.fxknobs.two .fxknob { grid-template-columns: 78px 1fr 68px; }

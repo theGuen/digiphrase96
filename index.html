@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>DigiPhrase '96</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <meta name="theme-color" content="#c0c0c0" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23161a1f'/><rect x='5' y='5' width='10' height='10' rx='2' fill='%23ff7a1a'/><rect x='17' y='5' width='10' height='10' rx='2' fill='%2333ff66'/><rect x='5' y='17' width='10' height='10' rx='2' fill='%2333ff66'/><rect x='17' y='17' width='10' height='10' rx='2' fill='%23ff7a1a'/></svg>" />
+</head>
+<body>
+  <div class="win">
+    <div class="titlebar"><span id="wintitle">DigiPhrase '96</span><span class="sp"></span><button id="help" class="tb" title="Help (?)">?</button></div>
+    <div class="tools">
+      <label>Project <input id="projname" maxlength="40" placeholder="(untitled)" /></label>
+      <button id="undo" disabled>Undo</button>
+      <button id="save">Save</button>
+      <button id="load">Load</button>
+      <button id="newp">New</button>
+      <span class="sp"></span>
+      <label title="Sample memory size">Memory <select id="memsel"><option value="1">1 MB</option><option value="4">4 MB</option><option value="16" selected>16 MB</option></select></label>
+      <label class="vol">Main <input type="range" id="vol" min="0" max="100" value="80" /></label>
+    </div>
+
+    <nav class="tabs">
+      <button data-tab="edit" class="on">Edit</button>
+      <button data-tab="rec">Record</button>
+      <button data-tab="fx">FX</button>
+      <button data-tab="seq">Seq</button>
+      <button data-tab="midi">MIDI</button>
+    </nav>
+
+    <section class="side">
+      <div id="tab-edit" class="panel">
+        <div class="wavewrap">
+          <canvas id="wave"></canvas>
+          <div class="wavetools">
+            <button id="play">▶ Play</button>
+            <button id="zoomfit">Fit</button>
+            <button id="zoomsel">Zoom to trim</button>
+            <input type="range" id="scroll" min="0" max="1000" value="0" />
+            <span class="info">wheel = zoom · drag the green / red handles; the blue loop handle in the lower quarter</span>
+          </div>
+        </div>
+        <div id="params"></div>
+        <div class="actions">
+          <button id="a-discard" title="Remove everything outside start–end (and the loop). Undo restores it.">Discard</button>
+          <button id="a-reverse" title="Reverse the sample data">Reverse data</button>
+          <label>Copy to <select id="a-copyto"></select></label>
+          <button id="a-copy">Copy</button>
+          <input id="bankname" maxlength="24" placeholder="(empty bank)" aria-label="Bank name" />
+          <button id="a-import">Import audio…</button>
+          <button id="a-export">Export WAV</button>
+          <button id="a-erase" class="danger">Erase bank</button>
+        </div>
+      </div>
+
+      <div id="tab-seq" class="panel" hidden>
+        <div class="recrow">
+          <button id="seq-rec" class="rec">● REC</button>
+          <button id="seq-play">▶ PLAY</button>
+          <button id="seq-stop">■ STOP</button>
+          <label><input type="checkbox" id="seq-loop" /> Loop</label>
+          <label><input type="checkbox" id="seq-solo" /> Play selected track only</label>
+          <label title="Fixed sequence length. Recording stops there (or wraps with Loop on).">End <input type="number" id="seq-end" min="0" step="0.01" placeholder="auto" /> s</label>
+          <button id="seq-endhere" title="Set the end to the current position while playing or recording">End here</button>
+          <button id="seq-endauto" title="End = longest track">Auto</button>
+          <button id="seq-render" title="Bounce the non-muted tracks to a WAV file">Render</button>
+          <span id="seq-status" class="info"></span>
+          <span id="seq-time" class="time">0.0 s</span>
+        </div>
+        <div id="seq-tracks" class="tracks"></div>
+        <canvas id="seq-canvas" height="130"></canvas>
+        <p class="hint">Select a track, press REC, then play the pads – recording starts with your first pad press (or PLAY). The other tracks play along while you record. Timing is free: nothing is quantised.</p>
+      </div>
+
+      <div id="tab-midi" class="panel" hidden>
+        <div class="recrow">
+          <button id="midi-enable">Enable MIDI</button>
+          <label>Device <select id="midi-dev"><option value="">All inputs</option></select></label>
+          <label>Channel <select id="midi-ch"></select></label>
+        </div>
+        <div class="recrow">
+          <label>Mode <select id="midi-mode">
+            <option value="pads">Pads – notes play the 16 banks</option>
+            <option value="keys">Keys – selected bank plays chromatically</option>
+          </select></label>
+          <label>Velocity <input type="checkbox" id="midi-vel" checked /></label>
+        </div>
+        <div class="recrow">
+          <label id="midi-base-l">Bank 1 note <input type="number" id="midi-base" min="0" max="111" value="36" /> <span id="midi-base-n" class="info"></span></label>
+          <label id="midi-root-l">Root note <input type="number" id="midi-root" min="0" max="127" value="60" /> <span id="midi-root-n" class="info"></span></label>
+          <button id="midi-learn">Learn</button>
+          <span class="info" id="midi-learn-hint">press Learn, then hit a key / pad</span>
+        </div>
+        <div class="recrow"><span class="info">MIDI events (newest first)</span><button id="midi-clear">Clear</button></div>
+        <pre id="midi-events" class="events"></pre>
+        <p class="hint" id="midi-map"></p>
+        <p class="hint">Needs a browser with Web MIDI (Chrome, Edge). In Keys mode the selected bank is pitched from the root note and plays several notes at once; it isn't recorded to the sequencer. Controller 123 or 120 stops all sound.</p>
+      </div>
+
+      <div id="tab-fx" class="panel" hidden></div>
+
+      <div id="tab-rec" class="panel" hidden>
+        <div class="recrow">
+          <label>Source <select id="rec-src"></select></label>
+          <button id="rec-open">Enable input</button>
+        </div>
+        <div class="recrow">
+          <label>Rec level <input type="range" id="rec-gain" min="0" max="200" value="100" /></label>
+          <span class="meter"><i id="rec-meter"></i></span>
+          <span id="rec-clip" class="clip">CLIP</span>
+        </div>
+        <div class="recrow">
+          <label>Rate <select id="rec-rate"></select></label>
+          <label><input type="checkbox" id="rec-stereo" /> Stereo (2× memory)</label>
+          <label><input type="checkbox" id="rec-mon" /> Monitor (use headphones)</label>
+        </div>
+        <div class="recrow">
+          <label>Trigger <input type="range" id="rec-trig" min="0" max="100" value="20" /></label>
+          <span id="rec-trigtext" class="info"></span>
+        </div>
+        <div class="recrow">
+          <button id="rec-go" class="rec" disabled>● REC</button>
+          <button id="rec-stop" disabled>■ STOP</button>
+          <span id="rec-status" class="info"></span>
+          <span id="rec-time" class="time">0.0 s</span>
+        </div>
+        <canvas id="rec-wave" height="150"></canvas>
+        <p class="hint" id="rec-hint"></p>
+      </div>
+    </section>
+
+    <div class="mods">
+      <button class="mod" data-mod="hold" title="Shift: latch looped samples">HOLD / LOOP</button>
+      <button class="mod" data-mod="stop" title="Ctrl: stop a single bank">STOP</button>
+      <button class="mod" data-mod="reverse" title="Alt: play reversed">REVERSE</button>
+      <button class="mod" data-mod="erase" title="Backspace: erase a bank">ERASE</button>
+      <button id="allstop" class="danger" title="Space">ALL STOP</button>
+    </div>
+    <div id="pads" class="pads"></div>
+
+    <div class="statusbar">
+      <div id="status" class="cell grow">Pick a bank, then record or drop an audio file on a pad.</div>
+      <div class="cell mem" title="Sample memory. 'sec' is the original's way of counting: 32 kHz mono.">
+        <div class="membar"><i id="memfill"></i></div><span id="memtext"></span>
+      </div>
+      <div class="cell">Voices <span id="voices"></span></div>
+    </div>
+  </div>
+  <input type="file" id="file-audio" accept="audio/*" hidden />
+  <input type="file" id="file-project" accept=".dpp,.ppd" hidden />
+  <dialog id="helpdlg"></dialog>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

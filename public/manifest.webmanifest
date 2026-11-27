@@ -1,0 +1,31 @@
+{
+  "name": "DigiPhrase '96",
+  "short_name": "DigiPhrase '96",
+  "description": "A 16-pad phrase sampler for the browser, inspired by the Akai S20.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#008080",
+  "theme_color": "#c0c0c0",
+  "launch_handler": { "client_mode": "focus-existing" },
+  "file_handlers": [
+    {
+      "action": "./",
+      "accept": {
+        "application/octet-stream": [".dpp", ".ppd"],
+        "audio/wav": [".wav"],
+        "audio/x-wav": [".wav"],
+        "audio/aiff": [".aif", ".aiff"],
+        "audio/x-aiff": [".aif", ".aiff"],
+        "audio/mpeg": [".mp3"],
+        "audio/flac": [".flac"],
+        "audio/x-flac": [".flac"]
+      }
+    }
+  ],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
