@@ -40,7 +40,7 @@
             <button id="zoomfit">Fit</button>
             <button id="zoomsel">Zoom to trim</button>
             <input type="range" id="scroll" min="0" max="1000" value="0" />
-            <span class="info">wheel = zoom · drag the green / red handles; the blue loop handle in the lower quarter</span>
+            <span class="info">wheel / pinch = zoom · drag the green / red handles; the blue loop handle in the lower quarter</span>
           </div>
         </div>
         <div id="params"></div>
@@ -149,7 +149,7 @@
       <div class="cell">Voices <span id="voices"></span></div>
     </div>
   </div>
-  <input type="file" id="file-audio" accept="audio/*" hidden />
+  <input type="file" id="file-audio" accept="audio/*,audio/wav,audio/x-wav,.wav,.mp3,.m4a,.aif,.aiff,.flac,.ogg" hidden />
   <input type="file" id="file-project" accept=".dpp,.ppd" hidden />
   <dialog id="helpdlg"></dialog>
   <script type="module" src="/src/main.ts"></script>

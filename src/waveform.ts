@@ -13,6 +13,13 @@ export class WaveEditor {
   private v0 = 0;
   private v1 = 0;
   private drag: Handle | null = null;
+  /** Distance from the pointer to the grabbed handle, so it does not jump under the finger. */
+  private grabDx = 0;
+  /** Active fingers (viewport coordinates), for two-finger pan and pinch zoom. */
+  private touches = new Map<number, { x: number; y: number }>();
+  private pinch: { dist: number; mx: number; my: number } | null = null;
+  /** True while the last pointer down was a finger: wider handles and hit areas. */
+  private coarse = false;
   private lastPlayhead: number | null = null;
   private needs = true;
 
@@ -20,8 +27,10 @@ export class WaveEditor {
     this.g = canvas.getContext('2d')!;
     canvas.addEventListener('pointerdown', (e) => this.down(e));
     canvas.addEventListener('pointermove', (e) => this.move(e));
-    canvas.addEventListener('pointerup', () => { this.drag = null; });
-    canvas.addEventListener('pointercancel', () => { this.drag = null; });
+    canvas.addEventListener('pointerup', (e) => this.up(e));
+    canvas.addEventListener('pointercancel', (e) => this.up(e));
+    // Touch press-and-hold would otherwise open the browser context menu.
+    canvas.addEventListener('contextmenu', (e) => e.preventDefault());
     canvas.addEventListener('wheel', (e) => this.wheel(e), { passive: false });
     new ResizeObserver(() => { this.needs = true; }).observe(canvas);
   }
@@ -62,9 +71,60 @@ export class WaveEditor {
     return { start: this.toX(b.start, w), end: this.toX(end, w), loop: this.toX(end - loopFrames(b), w) };
   }
 
+  /** Pointer position inside the canvas (offsetX / offsetY are unreliable for captured and synthetic pointers). */
+  private pos(e: PointerEvent): { x: number; y: number } {
+    const r = this.canvas.getBoundingClientRect();
+    return { x: e.clientX - r.left, y: e.clientY - r.top };
+  }
   private down(e: PointerEvent): void {
-    const best = this.pick(e.offsetX, e.offsetY);
-    if (best) { this.drag = best; this.canvas.setPointerCapture(e.pointerId); }
+    const coarse = e.pointerType === 'touch';
+    if (coarse !== this.coarse) { this.coarse = coarse; this.needs = true; } // handle width follows the pointer type
+    if (coarse) {
+      this.canvas.setPointerCapture(e.pointerId);
+      this.touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      // Second finger: drop the handle the first one grabbed and pan / zoom the view instead.
+      if (this.touches.size >= 2) {
+        this.drag = null;
+        this.pinch = this.pinchState();
+        return;
+      }
+    }
+    const { x, y } = this.pos(e);
+    const best = this.pick(x, y);
+    if (!best) return;
+    this.drag = best;
+    this.grabDx = this.handleXs()![best] - x;
+    this.canvas.setPointerCapture(e.pointerId);
+  }
+  private up(e: PointerEvent): void {
+    this.touches.delete(e.pointerId);
+    if (this.canvas.hasPointerCapture(e.pointerId)) this.canvas.releasePointerCapture(e.pointerId);
+    if (this.touches.size < 2) this.pinch = null;
+    this.drag = null;
+  }
+  private pinchState(): { dist: number; mx: number; my: number } | null {
+    const [a, b] = [...this.touches.values()];
+    if (!a || !b) return null;
+    // Floor the distance so two fingers held close together don't turn jitter into wild zooming.
+    return { dist: Math.max(40, Math.hypot(a.x - b.x, a.y - b.y)), mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2 };
+  }
+  /** Two fingers: spreading zooms around their midpoint, moving them sideways scrolls, up / down scrolls the page. */
+  private movePinch(): void {
+    const p = this.pinch;
+    const n = this.pinchState();
+    const N = this.N();
+    if (!p || !n) return;
+    this.pinch = n;
+    if (!N) return;
+    const w = this.canvas.clientWidth;
+    const left = this.canvas.getBoundingClientRect().left;
+    const anchor = this.toFrame(p.mx - left, w); // the frame under the previous midpoint stays under the new one
+    const span = Math.min(N, Math.max(64, ((this.v1 - this.v0) * p.dist) / n.dist));
+    const v0 = Math.max(0, Math.min(N - span, anchor - ((n.mx - left) / w) * span));
+    this.v0 = v0;
+    this.v1 = v0 + span;
+    window.scrollBy(0, p.my - n.my);
+    this.changed();
   }
   /**
    * Which handle a press at (x, y) grabs. The loop handle is only active while looping. Where handles overlap
@@ -76,19 +136,25 @@ export class WaveEditor {
     const b = project.banks[this.bank];
     if (!hx || !b) return null;
     const looped = b.loopMode === 'on' || b.loopMode === 'hold';
-    const near = (['start', 'end', 'loop'] as Handle[]).filter((k) => (k !== 'loop' || looped) && Math.abs(hx[k] - x) < 10);
+    const reach = this.coarse ? 22 : 10;
+    const near = (['start', 'end', 'loop'] as Handle[]).filter((k) => (k !== 'loop' || looped) && Math.abs(hx[k] - x) < reach);
     if (!near.length) return null;
     const lower = y > this.canvas.clientHeight * 0.75;
     if (near.includes('loop') && (lower || near.length === 1)) return 'loop';
     return near.filter((k) => k !== 'loop').sort((a, z) => Math.abs(hx[a] - x) - Math.abs(hx[z] - x))[0] ?? null;
   }
   private move(e: PointerEvent): void {
+    if (this.touches.has(e.pointerId)) {
+      this.touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (this.pinch) { this.movePinch(); return; }
+    }
     const w = this.canvas.clientWidth;
+    const { x, y } = this.pos(e);
     if (this.drag) {
-      this.onEdit(this.drag, Math.round(this.toFrame(e.offsetX, w)));
+      this.onEdit(this.drag, Math.round(this.toFrame(x + this.grabDx, w)));
       return;
     }
-    this.canvas.style.cursor = this.pick(e.offsetX, e.offsetY) ? 'ew-resize' : 'default';
+    this.canvas.style.cursor = this.pick(x, y) ? 'ew-resize' : 'default';
   }
   private wheel(e: WheelEvent): void {
     const N = this.N();
@@ -156,10 +222,11 @@ export class WaveEditor {
       g.fillStyle = '#1d242b';
       g.fillRect(0, mid, w, 1);
     }
+    const lw = this.coarse ? 4 : 2; // finger-sized handles on touch screens
     const line = (x: number, color: string, label: string, top: boolean, from = 0) => {
-      if (x < -2 || x > w + 2) return;
+      if (x < -lw || x > w + lw) return;
       g.fillStyle = color;
-      g.fillRect(Math.round(x) - 1, from, 2, h - from);
+      g.fillRect(Math.round(x) - lw / 2, from, lw, h - from);
       g.font = '10px system-ui';
       g.textAlign = x > w - 40 ? 'right' : 'left';
       g.fillText(label, x + (x > w - 40 ? -5 : 5), top ? 11 : h - 5);

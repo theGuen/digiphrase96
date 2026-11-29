@@ -9,7 +9,12 @@
 }
 * { box-sizing: border-box; }
 html { background: var(--desk); }
-body { margin: 0; background: var(--desk); color: var(--dk); font: 11px/1.25 var(--font); min-height: 100vh; padding: 10px; }
+body { margin: 0; background: var(--desk); color: var(--dk); font: 11px/1.25 var(--font); min-height: 100vh; padding: 10px;
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none; /* no pull-to-refresh / swipe-back while playing pads or dragging */
+  touch-action: pan-x pan-y; /* fingers scroll the page, but never pinch-zoom the whole UI */ }
+input, textarea, .events { user-select: text; -webkit-user-select: text; }
+input[type=range] { touch-action: pan-y; }
 
 /* bevels */
 .raised, button, .pad, .tab {
@@ -109,7 +114,7 @@ input[type=checkbox] { margin: 0 2px; }
 .clip { color: #808080; font-weight: 700; } .clip.on { color: var(--red); }
 .time { margin-left: auto; font-variant-numeric: tabular-nums; }
 #rec-wave, #seq-canvas { width: 100%; background: #000; display: block; }
-#rec-wave { height: 150px; } #seq-canvas { height: 130px; }
+#rec-wave { height: 150px; } #seq-canvas { height: 130px; touch-action: pan-y; } /* sideways drags move the end marker */
 .hint { color: #404040; margin: 0; }
 .tracks { display: grid; gap: 4px; }
 .track { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; padding: 4px 8px; box-shadow: inset -1px -1px var(--hi), inset 1px 1px var(--lo); }
@@ -181,3 +186,27 @@ dialog.msgbox .titlebar { margin: 0; }
 .fxcurve[hidden] { display: block; visibility: hidden; } /* keep the space so the tab never resizes */
 .fxknobs.two { grid-template-columns: 1fr 1fr; column-gap: 20px; max-width: 800px; }
 .fxknobs.two .fxknob { grid-template-columns: 78px 1fr 68px; }
+
+/* ---- Touch screens: finger-sized targets ---- */
+@media (any-pointer: coarse) {
+  button { min-height: 30px; padding: 6px 12px; }
+  button:active:not(:disabled), button.on { padding: 7px 11px 5px 13px; }
+  .tb { width: 26px; height: 22px; min-height: 0; padding: 0; }
+  .tb:active:not(:disabled) { padding: 1px 0 0 1px; }
+  .titlebar { height: 28px; }
+  .tabs button { padding: 7px 14px; min-height: 0; }
+  .tabs button.on { padding: 8px 14px 9px; }
+  .tabs button:active:not(:disabled) { padding: 7px 14px; }
+  .tabs button.on:active { padding: 8px 14px 9px; }
+  .dials > button { min-height: 34px; padding: 0; }
+  .dials > button:active:not(:disabled) { padding: 1px 0 0 1px; }
+  .steps { min-height: 28px; }
+  .steps button { min-height: 28px; padding: 0; }
+  .steps button:active:not(:disabled), .steps button.on { padding: 1px 0 0 1px; }
+  .mx { min-height: 40px; padding: 2px; }
+  .mx:active:not(:disabled), .mx.sel { padding: 3px 1px 1px 3px; }
+  .mods button { min-height: 36px; }
+  select, input[type=text], input[type=number], input:not([type]) { height: 30px; }
+  input[type=checkbox], input[type=radio] { width: 18px; height: 18px; }
+  input[type=range] { min-height: 30px; }
+}

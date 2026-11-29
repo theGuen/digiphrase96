@@ -104,7 +104,7 @@ export function initFx(root: HTMLElement, sel: () => number, say: (m: string, wa
   let dragBand = -1;
   const nearest = (e: PointerEvent) => {
     const w = curve.clientWidth, h = curve.clientHeight;
-    let best = -1, bd = 18;
+    let best = -1, bd = e.pointerType === 'touch' ? 30 : 18;
     for (let i = 0; i < 4; i++) {
       const d = Math.hypot(cx(values[i * 2], w) - e.offsetX, cy(values[i * 2 + 1], h) - e.offsetY);
       if (d < bd) { bd = d; best = i; }
@@ -114,6 +114,7 @@ export function initFx(root: HTMLElement, sel: () => number, say: (m: string, wa
   curve.addEventListener('pointerdown', (e) => { dragBand = nearest(e); if (dragBand >= 0) curve.setPointerCapture(e.pointerId); });
   curve.addEventListener('pointerup', () => { dragBand = -1; });
   curve.addEventListener('pointercancel', () => { dragBand = -1; });
+  curve.addEventListener('contextmenu', (e) => e.preventDefault());
   curve.addEventListener('pointermove', (e) => {
     if (dragBand < 0) { curve.style.cursor = nearest(e) >= 0 ? 'move' : 'default'; return; }
     const w = curve.clientWidth, h = curve.clientHeight;

@@ -124,6 +124,19 @@ window.addEventListener('pointerdown', (e) => {
   if ((isText(a) || isControl(a)) && a !== e.target) (a as HTMLElement).blur();
 }, true);
 
+// A finger going down is not a "user gesture" for the browser (only lifting it is), so audio started by the very
+// first pad touch stays silent until release. Start the audio engine on the first gesture anywhere instead, so
+// that every later touch sounds on the way down.
+{
+  const GESTURES = ['pointerup', 'touchend', 'mousedown', 'keydown', 'click'];
+  const unlock = () => {
+    const c = getContext(); // creates the context and resumes it
+    if (c.state === 'running') GESTURES.forEach((t) => window.removeEventListener(t, unlock, true));
+    else void c.resume().then(() => GESTURES.forEach((t) => window.removeEventListener(t, unlock, true)), () => {});
+  };
+  GESTURES.forEach((t) => window.addEventListener(t, unlock, true));
+}
+
 window.addEventListener('keydown', (e) => {
   if (isText(e.target)) return;
   if (isControl(e.target)) {
@@ -174,6 +187,7 @@ $('zoomsel').addEventListener('click', () => wave.zoomToTrim());
   p.addEventListener('pointerdown', (e) => { e.preventDefault(); p.setPointerCapture(e.pointerId); pressPad(sel); });
   p.addEventListener('pointerup', () => releasePad(sel));
   p.addEventListener('pointercancel', () => releasePad(sel));
+  p.addEventListener('contextmenu', (e) => e.preventDefault());
 }
 
 const params = buildParams($('params'), () => sel, () => undefined, say);
@@ -498,7 +512,7 @@ let endDrag = false;
 const canvasSecs = (e: PointerEvent) => Math.max(0.01, ((e.clientX - seqCanvas.getBoundingClientRect().left) / seqCanvas.clientWidth) * seqScale);
 seqCanvas.addEventListener('pointerdown', (e) => {
   const x = e.clientX - seqCanvas.getBoundingClientRect().left;
-  if (Math.abs(x - (seq.seqLength() / seqScale) * seqCanvas.clientWidth) > 8) return;
+  if (Math.abs(x - (seq.seqLength() / seqScale) * seqCanvas.clientWidth) > (e.pointerType === 'touch' ? 22 : 8)) return;
   endDrag = true;
   seqCanvas.setPointerCapture(e.pointerId);
 });
@@ -508,6 +522,8 @@ seqCanvas.addEventListener('pointermove', (e) => {
   if (endDrag) seq.setEnd(canvasSecs(e));
 });
 seqCanvas.addEventListener('pointerup', () => { endDrag = false; });
+seqCanvas.addEventListener('pointercancel', () => { endDrag = false; });
+seqCanvas.addEventListener('contextmenu', (e) => e.preventDefault());
 function drawSeq(): void {
   const dpr = window.devicePixelRatio || 1;
   const w = seqCanvas.clientWidth, h = seqCanvas.clientHeight;

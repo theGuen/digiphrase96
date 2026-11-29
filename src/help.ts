@@ -14,7 +14,7 @@ export function helpHtml(): string {
 <h4>Sampling</h4>
 <p>Open the <b>Record</b> tab, enable the input and pick a source (a phone works as a sound card too). Set <b>Rec level</b> so the meter stays out of the red. <b>Trigger</b> 0 starts at once, 1–99 starts when the input passes that level (a short pre-roll keeps the attack), 100 waits for you to press REC again. Mono saves half the memory. Lower rates save memory and sound darker.</p>
 <h4>Editing</h4>
-<p>Drag the green <b>start</b>, red <b>end</b> and blue <b>loop</b> handles in the waveform; wheel to zoom. <b>Discard</b> frees the memory outside the trim. Loop modes: <i>one shot</i> plays out, <i>off</i> stops on release, <i>on</i> loops while held, <i>hold</i> loops and latches.</p>
+<p>Drag the green <b>start</b>, red <b>end</b> and blue <b>loop</b> handles in the waveform; wheel to zoom. On a touch screen, drag a handle with one finger; two fingers scroll the waveform and pinch zooms it. <b>Discard</b> frees the memory outside the trim. Loop modes: <i>one shot</i> plays out, <i>off</i> stops on release, <i>on</i> loops while held, <i>hold</i> loops and latches.</p>
 <h4>Beat loop</h4>
 <p>Set how many <b>beats</b> the loop contains and the <b>sample tempo</b> follows from the loop length (changing the tempo changes the loop length). Set a <b>new tempo</b> (stepping it below 20 goes back to the original) and the sample is played faster or slower to match; like on the original, pitch follows speed. <b>Master tempo</b> shifts every looped bank by the same percentage.</p>
 <h4>Sequencer</h4>
