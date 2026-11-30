@@ -49,6 +49,10 @@ function buildPads(): void {
     el.addEventListener('pointerup', up);
     el.addEventListener('pointercancel', up);
     el.addEventListener('contextmenu', (e) => e.preventDefault());
+    // iOS still double-tap / pinch zooms the page when pads are hit quickly or with two fingers, despite
+    // touch-action: none. Cancelling the touch events stops that; the pointer events above still fire.
+    el.addEventListener('touchstart', (e) => e.preventDefault(), { passive: false });
+    el.addEventListener('touchend', (e) => e.preventDefault(), { passive: false });
     el.addEventListener('dragover', (e) => { e.preventDefault(); el.classList.add('drop'); });
     el.addEventListener('dragleave', () => el.classList.remove('drop'));
     el.addEventListener('drop', (e) => { e.preventDefault(); e.stopPropagation(); el.classList.remove('drop'); void openFiles(e.dataTransfer?.files, i); });
@@ -123,6 +127,9 @@ window.addEventListener('pointerdown', (e) => {
   const a = document.activeElement;
   if ((isText(a) || isControl(a)) && a !== e.target) (a as HTMLElement).blur();
 }, true);
+
+// Safari's own pinch gesture: never zoom the whole UI (the waveform handles its pinch through pointer events).
+for (const t of ['gesturestart', 'gesturechange']) document.addEventListener(t, (e) => e.preventDefault());
 
 // A finger going down is not a "user gesture" for the browser (only lifting it is), so audio started by the very
 // first pad touch stays silent until release. Start the audio engine on the first gesture anywhere instead, so

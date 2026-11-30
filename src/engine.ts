@@ -5,8 +5,20 @@ import { reversed } from './dsp';
 let ctx: AudioContext | null = null;
 let master: GainNode;
 
+/**
+ * iOS treats Web Audio as "ambient" sound: silent while the ring / silent switch is off, unless something else
+ * (another tab playing music) has already claimed playback. Declaring the session type makes the app sound on its
+ * own. While the microphone is open it has to be 'play-and-record', otherwise iOS mutes the input.
+ */
+export function setAudioSession(type: 'playback' | 'play-and-record'): void {
+  const session = (navigator as Navigator & { audioSession?: { type: string } }).audioSession;
+  if (!session) return; // only Safari (16.4+) has it
+  try { session.type = type; } catch { /* unsupported type: keep the default */ }
+}
+
 export function getContext(): AudioContext {
   if (!ctx) {
+    setAudioSession('playback');
     ctx = new AudioContext({ latencyHint: 'interactive' });
     master = ctx.createGain();
     master.connect(ctx.destination);

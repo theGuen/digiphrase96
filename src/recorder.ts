@@ -1,5 +1,5 @@
 import recorderUrl from './recorder-worklet.ts?worker&url';
-import { getContext, getMaster } from './engine';
+import { getContext, getMaster, setAudioSession } from './engine';
 
 export type RecState = 'closed' | 'idle' | 'armed' | 'recording';
 
@@ -35,12 +35,13 @@ export class Recorder {
   async open(deviceId?: string): Promise<void> {
     this.close();
     const ctx = getContext();
+    setAudioSession('play-and-record');
     this.stream = await navigator.mediaDevices.getUserMedia({
       audio: {
         deviceId: deviceId ? { exact: deviceId } : undefined,
         echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: { ideal: 2 },
       },
-    });
+    }).catch((err) => { setAudioSession('playback'); throw err; });
     if (!Recorder.loaded) { await ctx.audioWorklet.addModule(recorderUrl); Recorder.loaded = true; }
     this.srcNode = ctx.createMediaStreamSource(this.stream);
     this.gain = ctx.createGain();
@@ -60,6 +61,7 @@ export class Recorder {
     this.mon?.disconnect();
     this.srcNode?.disconnect();
     this.stream?.getTracks().forEach((t) => t.stop());
+    if (this.stream) setAudioSession('playback');
     this.node = this.gain = this.mon = this.srcNode = null;
     this.stream = null;
     if (this.state !== 'closed') this.set('closed');
